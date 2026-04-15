@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  opam-lint:
+    name: Lint opam files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.3"
+      - name: Lint all opam files
+        run: |
+          errors=0
+          for f in $(find packages -name 'opam'); do
+            echo "Linting $f..."
+            if ! opam lint "$f"; then
+              errors=$((errors + 1))
+            fi
+          done
+          if [ "$errors" -gt 0 ]; then
+            echo "Found $errors linting error(s)"
+            exit 1
+          fi
